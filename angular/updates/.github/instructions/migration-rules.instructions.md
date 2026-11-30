@@ -1,7 +1,7 @@
 ---
 name: Migration Rules
 description: Core rules for OneCX Angular migration agents — auto-injected into every agent
-applyTo: '**'
+applyTo: "**"
 ---
 
 # Migration Hard Rules
@@ -76,6 +76,13 @@ These rules exist because past runs removed or forgot things that a green build 
 - Compare the route list and the pages or sections with the baseline. A missing route or section is a feature removal and needs the developer's approval.
 - After any lint or toolchain package bump run `rm -rf node_modules && npm install && npm run build` to expose phantom dependencies.
 - `Status: Complete` is allowed only when build, lint, test AND the browser check PASSED. If the browser check is BLOCKED, the status is `PARTIAL (browser check BLOCKED: <reason>)`.
+
+## Version Range Policy (MANDATORY — every migration path)
+
+- These families MUST carry a caret range (`^<resolved stable>`) in `package.json` after every task: `@angular/*` (including `@angular/cdk` and `@angular/material`), `@ngrx/*`, `@onecx/*`, `primeng`, `primeicons` and `@openng/*` (Optimus UI). Never an exact or bare `x.y.z`, never a tilde.
+- Resolve the stable version first (`npm view <pkg> dist-tags` / `versions`; never `rc`, `next` or `@latest`), then install with the caret written out: `npm install <pkg>@^<resolved>`. Never `--save-exact`; never hand-edit `package.json` to a bare version.
+- Exceptions are only what the Active Data File or the fetched docs state literally (for example the exact `@angular-devkit/build-angular` and `webpack` pins in `migration-21-22`, or `~` ranges such as `typescript` and `zone.js`). Record each exception with its source in the task evidence.
+- `npm install`, `nx migrate`, `ng update` and `--run-migrations` can rewrite ranges. After EVERY task that touches dependencies, grep these families in `package.json`; restore any entry that lost its `^` before build, lint and test run. Record the check in the package delta audit.
 
 ## Phase Boundaries
 

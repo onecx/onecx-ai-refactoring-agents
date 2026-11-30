@@ -175,7 +175,7 @@ These rules apply specifically to the Angular 21 → 22 migration path:
 - **Keep `primeng` installed until the v9 step**: OneCX v8 libs peer-depend on it and consume it from the shared scope. `primeng` and `@openng/*` coexist until the v9 bump; the module-federation `primeng` shared scope stays until then.
 - **Do NOT remove `primeicons`/`primeflex` early**: remove `primeng`, `primeflex`, `primeicons`, `primelocale`, `@primeng/*`, `@primeuix/*` only in the v9 step, and only after checking remaining consumers.
 - **Exact pins**: `@angular-devkit/build-angular` `22.2.3` and `webpack` `5.111.0` — no caret.
-- **Angular, @onecx, ngrx, @openng version caret**: MUST keep caret (`^`) in package.json for `@angular/*` packages (module federation needs compatible ranges); the two exact pins above are the only exception.
+- **Version caret**: follow the Version Range Policy in `migration-rules.instructions.md`; the two exact pins above are the only exception.
 - **Styles handling**: Apply styles.scss changes exactly as documented. If conflict between Nx styles array and Sass @import → STOP and ask which pattern to use.
 - **Icons**: Optimus UI keeps the `pi pi-*` class names. Import ONE icon font stylesheet only — importing both PrimeIcons and `@openng/icons` CSS causes a `.pi` font clash. Decide against the installed OneCX libs' stylesheet imports and record it in the Decision Log.
 - **package-lock.json**: Delete and regenerate with `npm install` at major transition points (after Phase A packages, after Phase C packages) — prevents stale lock file conflicts.

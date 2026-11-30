@@ -1,7 +1,7 @@
 ---
 name: User Project Rules
 description: Project-specific migration rules — fill in your own conventions
-applyTo: '**'
+applyTo: "**"
 ---
 
 # Custom Project Instructions

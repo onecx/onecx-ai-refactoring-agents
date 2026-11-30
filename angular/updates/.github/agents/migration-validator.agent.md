@@ -3,32 +3,32 @@ name: migration-validator
 description: >
   Validate migration task completeness, build/lint/test state, and phase
   gate readiness. Independent verification of executor work.
-argument-hint: 'Validate latest task OR Verify phase gate readiness'
+argument-hint: "Validate latest task OR Verify phase gate readiness"
 user-invocable: false
 tools:
   [
-    'agent',
-    'read',
-    'search',
-    'execute',
-    'web',
-    'edit',
-    'vscode',
-    'todo',
-    'browser',
-    'onecx-docs-mcp/*',
-    'primeng/*',
-    'angular-cli/*',
-    'tailwind/*',
-    'ngm-dev-blocks/*',
-    'npm-sentinel/*',
-    'search/changes',
-    'search/codebase',
-    'search/fileSearch',
-    'search/usages',
-    'search/listDirectory',
-    'search/searchResults',
-    'search/textSearch',
+    "agent",
+    "read",
+    "search",
+    "execute",
+    "web",
+    "edit",
+    "vscode",
+    "todo",
+    "browser",
+    "onecx-docs-mcp/*",
+    "primeng/*",
+    "angular-cli/*",
+    "tailwind/*",
+    "ngm-dev-blocks/*",
+    "npm-sentinel/*",
+    "search/changes",
+    "search/codebase",
+    "search/fileSearch",
+    "search/usages",
+    "search/listDirectory",
+    "search/searchResults",
+    "search/textSearch",
   ]
 ---
 
@@ -52,6 +52,7 @@ Triggered by orchestrator after executor completes a task.
 6. Run `npm run build` → `npm run lint` → `npm run test`
 7. Compare lint warnings to baseline — report if NEW warnings were introduced
    7a. If the task changed `package.json`, `angular.json`, webpack or module-federation config, scripts, a Dockerfile or CI: verify the evidence contains the package/script delta audit (reason, usage evidence and decision per item) and that no removed item is still used (`grep -r` over `src/` and configs). FAIL otherwise.
+   Also FAIL if a Version Range Policy package (`migration-rules.instructions.md`) lost its `^` without a documented exception.
 8. Report: PASS (all checks green) or FAIL (list specific failures)
 
 ### Mode 2: Phase Gate Validation

@@ -3,32 +3,32 @@ name: migration-executor
 description: >
   Execute ONE Angular migration task per invocation. Fetch docs, check repo,
   execute changes, validate, update MIGRATION_PROGRESS.md.
-argument-hint: 'Execute next uncompleted task OR Validate latest task'
+argument-hint: "Execute next uncompleted task OR Validate latest task"
 user-invocable: false
 tools:
   [
-    'agent',
-    'read',
-    'search',
-    'execute',
-    'web',
-    'edit',
-    'vscode',
-    'todo',
-    'browser',
-    'onecx-docs-mcp/*',
-    'primeng/*',
-    'angular-cli/*',
-    'tailwind/*',
-    'ngm-dev-blocks/*',
-    'npm-sentinel/*',
-    'search/changes',
-    'search/codebase',
-    'search/fileSearch',
-    'search/usages',
-    'search/listDirectory',
-    'search/searchResults',
-    'search/textSearch',
+    "agent",
+    "read",
+    "search",
+    "execute",
+    "web",
+    "edit",
+    "vscode",
+    "todo",
+    "browser",
+    "onecx-docs-mcp/*",
+    "primeng/*",
+    "angular-cli/*",
+    "tailwind/*",
+    "ngm-dev-blocks/*",
+    "npm-sentinel/*",
+    "search/changes",
+    "search/codebase",
+    "search/fileSearch",
+    "search/usages",
+    "search/listDirectory",
+    "search/searchResults",
+    "search/textSearch",
   ]
 ---
 
@@ -203,7 +203,7 @@ When executing version upgrade tasks:
 5. Resolve caret/tilde versions to latest STABLE: `npm view <package> dist-tags`
    - `^19` → latest in 19.x range (never beta/RC)
    - When docs say single-digit caret (e.g. `^6`): look up actual latest stable of that major via npm
-6. Pin to explicit resolved versions (never use `@latest` or `@^N`)
+6. Write resolved versions with a caret (`^<resolved>`), never `@latest`, an unresolved `^N` or a bare version. Caret families and exceptions: Version Range Policy in `migration-rules.instructions.md`
 7. If documented version/release is NOT found/available → SKIP that package (keep current, don't break build)
 8. For Nx: `nx migrate <version>` → `npm install` → `nx migrate --run-migrations`
 9. For standard Angular: update all `@angular/*` packages to same resolved version

@@ -86,7 +86,7 @@
 These rules apply specifically to the Angular 20 → 21 migration path:
 
 - **Styles handling**: Apply styles.scss changes exactly as documented. If conflict between Nx styles array and Sass @import → STOP and ask which pattern to use
-- **Angular version caret**: MUST keep caret (`^`) in package.json for `@angular/*` packages — module federation requires compatible version ranges for sharing
+- **Version caret**: follow the Version Range Policy in `migration-rules.instructions.md` — module federation requires compatible version ranges for sharing
 - **package-lock.json**: Delete and regenerate with `npm install` at major transition points (after Phase A packages, after Phase C packages) — prevents stale lock file conflicts
 
 ## Task-Specific Applicability Rules

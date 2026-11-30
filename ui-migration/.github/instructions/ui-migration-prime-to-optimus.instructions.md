@@ -1,5 +1,5 @@
 ---
-description: 'Use for the PrimeNG to Optimus UI target: documentation sources, package and identifier rename table, Optimus-specific checks and final verification.'
+description: "Use for the PrimeNG to Optimus UI target: documentation sources, package and identifier rename table, Optimus-specific checks and final verification."
 ---
 
 # UI Migration Path Data: PrimeNG → Optimus UI
@@ -152,7 +152,7 @@ Read that file for every PrimeFlex→Tailwind task. Do NOT duplicate or re-deriv
 
 ## Special Rules (this migration path)
 
-- **Version / peer compatibility**: match the Optimus major to the installed `@angular/core` major — **Optimus v1 → Angular 21**, **Optimus v2 → Angular 22** (from the installation page). Pin the major (`@openng/optimus-ui@<major>`); an unpinned install resolves to the wrong Angular peer requirements. If the executor finds a mismatch → **STOP and ask**; never install a mismatched major, never use `--legacy-peer-deps` to force it.
+- **Version / peer compatibility**: match the Optimus major to the installed `@angular/core` major — **Optimus v1 → Angular 21**, **Optimus v2 → Angular 22** (from the installation page). Use a caret range (`@openng/optimus-ui@^<major>`); an unconstrained install resolves to the wrong Angular peer requirements. If the executor finds a mismatch → **STOP and ask**; never install a mismatched major, never use `--legacy-peer-deps` to force it.
 - **Prerequisite — PrimeNG v21**: Optimus v1 mirrors PrimeNG **v21**. The docs require the project to be on `primeng@21` first. Record the installed PrimeNG major in the progress file; if it is below v21, flag it to the developer (updating to v21 is a prerequisite to record, not a step this path silently performs).
 - **Version-aware coexistence**: inspect installed OneCX package versions/peer dependencies and actual CSS imports before deciding whether PrimeNG, PrimeFlex or PrimeIcons stay. In the current OneCX v8 / Angular 21 profile they are retained where v8 packages/styles still consume them; this is not a permanent blanket rule.
 - **Optimus on OneCX v8**: the theme adapter in `ui-migration-onecx-version-compat.instructions.md` is REQUIRED, not optional. Without it Optimus has no preset (black or transparent buttons and overlays). Copy it from that file; do not write a palette or global colour rules.

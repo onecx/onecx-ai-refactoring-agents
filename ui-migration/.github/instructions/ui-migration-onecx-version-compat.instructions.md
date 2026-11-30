@@ -1,5 +1,5 @@
 ---
-description: 'Use for every Optimus UI migration on OneCX v8 / Angular 21: profile detection, v8 theme adapter, tw- Tailwind prefix, single icon font, and the Remove-after-OneCX-v9 handoff.'
+description: "Use for every Optimus UI migration on OneCX v8 / Angular 21: profile detection, v8 theme adapter, tw- Tailwind prefix, single icon font, and the Remove-after-OneCX-v9 handoff."
 ---
 
 # Optimus on OneCX v8 (Angular 21): required setup, no guessing
@@ -28,11 +28,11 @@ components need it) and add the adapter below. Never add a hardcoded palette, `-
 ## 2. Install
 
 ```bash
-npm i @openng/optimus-ui@1 @openng/optimus-ui-themes@1
-npm i -D @openng/optimus-ui-tailwindcss@1 tailwindcss@3
+npm i @openng/optimus-ui@^1 @openng/optimus-ui-themes@^1
+npm i -D @openng/optimus-ui-tailwindcss@^1 tailwindcss@3
 ```
 
-Pin the Optimus major to 1 (Angular 21). Keep `primeng`, `primeflex`, `primeicons`: OneCX v8 needs them.
+Keep the Optimus major at `^1` (Angular 21). Keep `primeng`, `primeflex`, `primeicons`: OneCX v8 needs them.
 
 ## 3. Adapter: create `src/app/optimus-theme.ts`
 
@@ -46,21 +46,31 @@ import {
   Injectable,
   provideEnvironmentInitializer,
   untracked,
-} from '@angular/core';
-import { CustomPreset, CustomUseStyle, normalizeKeys } from '@onecx/angular-utils/theme/primeng';
-import { Base } from '@openng/optimus-ui/base';
-import { Optimus, provideOptimus } from '@openng/optimus-ui/config';
-import { UseStyle } from '@openng/optimus-ui/usestyle';
-import { Theme } from '@openng/optimus-ui-styled';
-import { definePreset } from '@openng/optimus-ui-themes';
-import Aura from '@openng/optimus-ui-themes/aura';
-import { PrimeNG } from 'primeng/config';
+} from "@angular/core";
+import {
+  CustomPreset,
+  CustomUseStyle,
+  normalizeKeys,
+} from "@onecx/angular-utils/theme/primeng";
+import { Base } from "@openng/optimus-ui/base";
+import { Optimus, provideOptimus } from "@openng/optimus-ui/config";
+import { UseStyle } from "@openng/optimus-ui/usestyle";
+import { Theme } from "@openng/optimus-ui-styled";
+import { definePreset } from "@openng/optimus-ui-themes";
+import Aura from "@openng/optimus-ui-themes/aura";
+import { PrimeNG } from "primeng/config";
 
 /** v8 scopes only PrimeNG styles. Reuse its implementation for Optimus, with distinct style IDs. */
 @Injectable()
 class OptimusV8UseStyle extends CustomUseStyle {
-  override use(css: string, options: Parameters<CustomUseStyle['use']>[1] = {}) {
-    return super.use(css, { ...options, name: `optimus-${options.name ?? 'style'}` });
+  override use(
+    css: string,
+    options: Parameters<CustomUseStyle["use"]>[1] = {},
+  ) {
+    return super.use(css, {
+      ...options,
+      name: `optimus-${options.name ?? "style"}`,
+    });
   }
 }
 
@@ -85,7 +95,10 @@ export function provideOptimusTheme() {
         if (!theme) return;
         untracked(() =>
           optimus.setThemeConfig({
-            theme: { ...theme, preset: definePreset(normalizeKeys(Aura), theme.preset) },
+            theme: {
+              ...theme,
+              preset: definePreset(normalizeKeys(Aura), theme.preset),
+            },
           }),
         );
       });
@@ -115,10 +128,10 @@ Add `provideOptimusTheme()` directly after `provideThemeConfig()` in **both** `s
 `tailwind.config.js`:
 
 ```js
-const optimusUi = require('@openng/optimus-ui-tailwindcss');
+const optimusUi = require("@openng/optimus-ui-tailwindcss");
 module.exports = {
-  content: ['./src/**/*.html', './src/**/*.ts'],
-  prefix: 'tw-',
+  content: ["./src/**/*.html", "./src/**/*.ts"],
+  prefix: "tw-",
   plugins: [optimusUi],
 };
 ```

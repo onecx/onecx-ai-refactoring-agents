@@ -99,7 +99,7 @@ These rules apply specifically to the Angular 18 → 19 migration path:
 
 - **Styles handling**: Apply styles.scss changes exactly as documented. If conflict between Nx styles array and Sass @import → STOP and ask which pattern to use
 - **Standalone components**: If the error "Component is standalone, and cannot be declared in an NgModule" occurs → add `standalone: false`, ensure the component is declared in the NgModule, and document why
-- **Angular version caret**: MUST keep caret (`^`) in package.json for `@angular/*` packages — module federation requires compatible version ranges for sharing
+- **Version caret**: follow the Version Range Policy in `migration-rules.instructions.md` — module federation requires compatible version ranges for sharing
 - **package-lock.json**: Delete and regenerate with `npm install` at major transition points (after Phase A packages, after Phase C packages) — prevents stale lock file conflicts
 
 ## Task-Specific Applicability Rules
@@ -217,15 +217,15 @@ Examples of known PrimeNG breaking changes (NOT complete — always check additi
 - **Css Import changes**:
   - Old:
     `scss
-    @import 'node_modules/primeng/resources/primeng.min.css';
-    @import 'node_modules/primeicons/primeicons.css';
-    @import 'node_modules/primeflex/primeflex.scss';
-    `
+@import 'node_modules/primeng/resources/primeng.min.css';
+@import 'node_modules/primeicons/primeicons.css';
+@import 'node_modules/primeflex/primeflex.scss';
+`
   - New:
     `scss
-    @import 'primeicons/primeicons.css';
-    @import 'primeflex/primeflex.scss';
-    `
+@import 'primeicons/primeicons.css';
+@import 'primeflex/primeflex.scss';
+`
 - **Module / API changes**, e.g.:
   - `InputTextareaModule` → `TextareaModule`
   - `p-checkbox [label]` removed → use a separate `<label>` element

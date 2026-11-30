@@ -115,7 +115,7 @@ This replaces "unreachable → HALT" as the default: **HALT becomes the LAST ste
 ## No-Defer Rule
 
 - You CANNOT defer any sub-step to a later phase or a future invocation.
-- If a task needs a package not yet installed (e.g. `@angular/material-icons` for icon ligatures, or the Optimus package): confirm the target major matches `@angular/core` (or the installation page's peer range), resolve an explicit stable version (`npm view <pkg>@<major> dist-tags` — never `@latest`), and install it in the same invocation. Installing a design-system package is an architectural decision — get developer confirmation first.
+- If a task needs a package not yet installed (e.g. `@angular/material-icons` for icon ligatures, or the Optimus package): confirm the target major matches `@angular/core` (or the installation page's peer range), resolve an explicit stable version (`npm view <pkg>@<major> dist-tags` — never `@latest`), and install it in the same invocation as `^<resolved>`. Keep `@angular/*`, `@ngrx/*`, `@onecx/*`, `primeng`, `primeicons` and `@openng/*` on a caret range; never `--save-exact` or a bare version. Installing a design-system package is an architectural decision — get developer confirmation first.
 - Do not remove `primeng`/`primeflex`/`primeicons` solely because app code was renamed. Check actual OneCX peer dependencies, CSS imports and remaining source/runtime references; retain what the installed stack needs. At completion, record conditional v9 removals with evidence in the cleanup handoff.
 
 ## Error Handling

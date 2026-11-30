@@ -52,7 +52,7 @@ Working visual reference: **[path + installed Angular / OneCX / target / Tailwin
 | Tailwind CSS                | [present / missing] | PrimeFlex→Tailwind target (BOTH Material and Optimus); if missing, configure first                                                                                                           |
 | Tailwind utility namespace  | [X]                 | Record prefix decision (none / temporary `tw-` / other), collision evidence and cleanup plan.                                                                                                |
 
-**Target version = [X]** — Material: `@angular/material` major MUST equal `@angular/core` major. Optimus: `@openng/optimus-ui` major per the installation page (v1→Angular 21, v2→Angular 22) — pin the major. Note any install requirement (a design-system install requires developer confirmation).
+**Target version = [X]** — Material: `@angular/material` major MUST equal `@angular/core` major. Optimus: `@openng/optimus-ui` major per the installation page (v1→Angular 21, v2→Angular 22) — use a caret range (`^<major>`). Note any install requirement (a design-system install requires developer confirmation).
 
 ---
 
