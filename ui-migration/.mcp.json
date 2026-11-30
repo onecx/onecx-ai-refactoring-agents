@@ -22,6 +22,11 @@
       "command": "npx",
       "args": ["-y", "@angular/cli", "mcp"]
     },
+    "tailwind": {
+      "_comment": "Tailwind utility documentation for PrimeFlex-to-Tailwind mapping (both targets).",
+      "type": "http",
+      "url": "https://mcp.tailwind.ai"
+    },
     "ngm-dev-blocks": {
       "_comment": "Material block generator; '.' is the Angular workspace root.",
       "command": "npx",

@@ -1,0 +1,36 @@
+{
+  "_comment": "Claude Code MCP template for the Angular migration agents; copy to the Angular workspace root as .mcp.json and adjust. GitHub Copilot's equivalent is under .github/templates.",
+  "mcpServers": {
+    "onecx-docs-mcp": {
+      "_comment": "OneCX documentation (all migrations).",
+      "url": "https://onecx-docs-ai-dev.dev.one-cx.org/mcp",
+      "type": "http"
+    },
+    "primeng": {
+      "_comment": "PrimeNG docs and migrate_vX_to_vY tools. Replace/add the MCP of your ui-library if it has one (Optimus UI has none).",
+      "command": "npx",
+      "args": ["-y", "@primeng/mcp"]
+    },
+    "angular-cli": {
+      "_comment": "Angular docs, best practices and build/test validation.",
+      "command": "npx",
+      "args": ["-y", "@angular/cli", "mcp"]
+    },
+    "tailwind": {
+      "_comment": "Tailwind docs; used for PrimeFlex -> Tailwind (Angular 22 / OneCX v9).",
+      "url": "https://mcp.tailwind.ai",
+      "type": "http"
+    },
+    "ngm-dev-blocks": {
+      "_comment": "Angular Material blocks; only if the workspace uses Angular Material. Replace path with the workspace path, or '.' at its root.",
+      "command": "npx",
+      "args": ["-y", "@ngm-dev/cli", "mcp", "full/path/to/angular/project"]
+    },
+    "npm-sentinel": {
+      "_comment": "NPM package metadata.",
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@nekzus/mcp-server"]
+    }
+  }
+}

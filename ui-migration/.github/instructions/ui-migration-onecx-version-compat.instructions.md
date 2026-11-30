@@ -1,6 +1,7 @@
 ---
-description: "Use for every Optimus UI migration on OneCX v8 / Angular 21: profile detection, v8 theme adapter, tw- Tailwind prefix, single icon font, and the Remove-after-OneCX-v9 handoff."
+description: 'Use for every Optimus UI migration on OneCX v8 / Angular 21: profile detection, v8 theme adapter, tw- Tailwind prefix, single icon font, and the Remove-after-OneCX-v9 handoff.'
 ---
+
 # Optimus on OneCX v8 (Angular 21): required setup, no guessing
 
 Read this for every Optimus migration. Do not ask the developer about anything decided here.
@@ -139,7 +140,7 @@ Rules:
 - No `@tailwind base` (preflight would reset the Shell), no `important: true`, no `@layer` ordering tricks,
   no custom colour classes (`surface-50`, `surface-border`, `border-round` ...). Use the plugin utilities.
 - A border needs three classes because there is no preflight: `tw-border tw-border-solid tw-box-border`
-  (same for `tw-border-2`).
+  (same for `tw-border-2`). This is a Tailwind v3 workaround; list it in the v9 handoff (it is redundant in v4).
 - Responsive variant goes first: `md:tw-w-[30rem]`, `sm:tw-col-span-6`.
 - Convert classes everywhere, not only `.html`: `styleClass="..."`, `[class]`, `styleClass = signal('...')`
   and inline `template:` strings in `.ts` files.
@@ -154,9 +155,12 @@ Rules:
 3. Open the built `styles.css` and confirm: `.tw-p-6` exists, `.p-4` is still `1.5rem !important`,
    `.tw-grid` is `display:grid` while `.grid` is `display:flex`, `.tw-border-solid` exists, responsive
    `tw-` rules sit inside `@media`, and no `--op-` string exists.
-4. In the running app: a datepicker panel and a select panel have an opaque background and visible border,
+4. On the OneCX test page (`ui-migration-browser-check.instructions.md`, never the dev server): a datepicker panel and a select panel have an opaque background and visible border,
    in both `appendTo="body"` and container mode; buttons use the Shell primary colour; icons render.
    If the Shell cannot be opened (login, federation), write `runtime check BLOCKED: <reason>`. Never write PASSED.
+
+5. Run the dead-class check from `ui-migration-primeflex-to-tailwind.instructions.md` (script `dead-class-check.cjs` in the flow's `templates/` folder) with `--prefix tw- --primeflex node_modules/primeflex/primeflex.css --baseline <commit before the migration>`. Every list must be empty: `PRIMEFLEX LEFTOVER`, `UNDEFINED`, `CONFLICT`, `LOST BREAKPOINT`, `THEME VARIABLE`. This is the only way to see an unconverted PrimeFlex class while PrimeFlex is still installed: it renders, so the build and the runtime check do not show it.
+6. List every script or file that touches the built stylesheet (`postbuild` renames, Dockerfile/CI/nginx steps). On v8 a `styles.<hash>.css` → `styles.css` rename is correct because only one stylesheet bundle exists. Record each one in the v9 handoff (section 8): at v9 the build emits a merged `styles.css` itself and such a step overwrites it.
 
 ## 8. Final handoff: "Remove after Angular 22 / OneCX v9"
 
@@ -171,6 +175,18 @@ the real files found:
 | PrimeFlex import via accelerator styles, `primeflex` package               | Remove only if the v9 accelerator no longer imports it (`grep primeflex` in its `assets/styles.scss`)    |
 | `primeng`, `primeicons`, `@primeuix/*` packages                            | Remove only when `npm ls primeng` shows no OneCX package needing it and `grep -r "primeng" src` is empty |
 | `@openng/optimus-ui*` v1                                                   | `ng update @angular/core@22 @angular/cli@22`, then `ng update @openng/optimus-ui@2`                      |
+
+Also add these rows. The Angular 21 → 22 migration acts on this list, so anything missing here is easy to forget or to remove by mistake:
+
+| Item                                                                                                                                                                                                                                                                                          | Action at v9                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Any script/Dockerfile/CI/nginx step that renames, moves or rewrites built `styles.*.css` (for example a `postbuild` `mv`)                                                                                                                                                                     | v9 `MergeGlobalCssPlugin` emits the final `styles.css`; such a step overwrites it. Review each, remove if redundant, keep only if it does something else                                                                                                                                                                                                                                                                |
+| `tw-border-solid tw-box-border` pairs                                                                                                                                                                                                                                                         | Remove at Tailwind v4 (`border` is already solid)                                                                                                                                                                                                                                                                                                                                                                       |
+| Unprefixed PrimeFlex classes still in markup (from the dead-class check)                                                                                                                                                                                                                      | Must be zero before v9; PrimeFlex removal makes them dead                                                                                                                                                                                                                                                                                                                                                               |
+| `AngularAcceleratorPrimeNgModule` removed from feature modules                                                                                                                                                                                                                                | List the module files. At v9 replace it with `AngularAcceleratorOptimusModule` (or the specific Optimus imports each template needs)                                                                                                                                                                                                                                                                                    |
+| Material/CDK residue the app had before the migration: the Material feature module, its routes and overview entry, `@angular/material`, `@angular/cdk`, `modify-source-webpack-plugin` / `modifyMaterialPlugin`, `OverlayContainer` → `OnecxOverlayContainer` provider, prebuilt theme import | DEVELOPER DECISION, not part of the PrimeNG/Optimus swap. Default: RETAIN. Never remove without the developer's answer quoted in the log                                                                                                                                                                                                                                                                                |
+| Packages to add at v9                                                                                                                                                                                                                                                                         | `@openng/optimus-ui-styled` (peer of `@onecx/angular-utils`), `@openng/optimus-ui-themes`, `@onecx/integration-interface` in `dependencies`; `@openng/icons` only if the icon stylesheet is switched; `@openng/optimus-ui-locale` only if `primelocale` was used; `@tailwindcss/postcss` + `tailwindcss` 4 for the app's own Tailwind; `@angular-devkit/core` pinned with `build-angular` when `ngx-build-plus` is used |
+| `@angular/*` shared entries in module federation                                                                                                                                                                                                                                              | Check they are `singleton: true` after the v9 config (the v9 reference sets it through `configCallback`); confirm with the maintainers                                                                                                                                                                                                                                                                                  |
 
 State that this is a plan for the upgrade: do not remove anything now.
 

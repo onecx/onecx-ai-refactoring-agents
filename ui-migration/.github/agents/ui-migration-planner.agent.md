@@ -1,7 +1,21 @@
 ---
 name: ui-migration-planner
 description: "Discover and plan the PrimeNG → (Angular Material | Optimus UI) UI migration. The target library is the developer's choice (never defaulted). Runs the baseline/branch/docs gates, inventories every PrimeNG component and PrimeFlex→Tailwind surface in the repo, derives target alternatives, and creates UI_MIGRATION_PROGRESS.md. Use once to build the plan; never invoked directly to execute tasks."
-tools: [read, search, execute, edit, web, todo, primeng/*, angular-cli/*, tailwind/*, ngm-dev-blocks/*, npm-sentinel/*, onecx-docs-mcp/*]
+tools:
+  [
+    read,
+    search,
+    execute,
+    edit,
+    web,
+    todo,
+    primeng/*,
+    angular-cli/*,
+    tailwind/*,
+    ngm-dev-blocks/*,
+    npm-sentinel/*,
+    onecx-docs-mcp/*,
+  ]
 user-invocable: false
 ---
 
@@ -47,7 +61,7 @@ If `UI_MIGRATION_PROGRESS.md` already exists → STOP (planning already done). R
 3. **Then, per the chosen `Target:`:**
    - **Angular Material** → the Material-side MCPs (`ngm-dev-blocks/*` block generator and/or a dedicated Material MCP). If missing → offer to add it (see 4); if it cannot be configured, do **NOT** immediately HALT — use the **Doc-source Fallback**: trace + VERIFY the Material API from `node_modules/@angular/material/` + `node_modules/@angular/cdk/` (`.d.ts` + `package.json`), and record `node_modules/<pkg>` as the source. HALT only if `node_modules` also yields no evidence.
    - **Optimus UI** → there is **no MCP**; use version-matched official sources. Angular 21 / v1: `https://v1.optimus.openng.org/installation`, `/migration/primeng`, `/tailwind`, `/theming/styled`, `/configuration`; Angular 22 / v2: current docs. The migration guide is the package/identifier rename source, not a OneCX theme integration guide. Inspect installed OneCX package sources for their provider, peer and stylesheet behavior. If docs are unavailable, trace both `node_modules/@openng/*` and `node_modules/@onecx/*`; never plan on guesses.
-4. If a required **MCP** is missing or errors as unconfigured → offer to add it to the target repo's MCP file from `.github/templates/mcp.example.json` (write to the workspace-root `.mcp.json`) **with the developer's OK**, then re-verify all sources answer before continuing; if it cannot be configured, fall back to the **Doc-source Fallback** (trace + VERIFY via `node_modules`) rather than an immediate HALT. If a required **doc/URL source** is unreachable (not a missing MCP) → the **Doc-source Fallback** (node_modules trace) is the last resort before any HALT. See the shared `ui-migration-rules.instructions.md` "Doc-source Fallback" section.
+4. If a required **MCP** is missing or errors as unconfigured → offer to add it to the target repo's MCP file from `.github/templates/mcp.example.json` (write to root `mcp.json` / `.mcp.json` / `.vscode/mcp.json`, whichever the target uses) **with the developer's OK**, then re-verify all sources answer before continuing; if it cannot be configured, fall back to the **Doc-source Fallback** (trace + VERIFY via `node_modules`) rather than an immediate HALT. If a required **doc/URL source** is unreachable (not a missing MCP) → the **Doc-source Fallback** (node_modules trace) is the last resort before any HALT. See the shared `ui-migration-rules.instructions.md` "Doc-source Fallback" section.
 
 **MCP discipline:** verify `primeng/version` matches the installed major before trusting PrimeNG data. On mismatch, record it and fall back to `node_modules/primeng/` CHANGELOGs.
 
@@ -96,7 +110,7 @@ For the PrimeFlex layout/spacing/grid utilities on the APP's own markup:
 ## Step 4: Classify into Phases
 
 - **Phase A** = code changes: every applicable PrimeNG component family + PrimeFlex→Tailwind surfaces and any required compatibility task. Avoid dependency removals during the rename/layout tasks; determine retain/remove decisions from installed consumers and capture approved cleanup in Phase B/final handoff.
-- **Phase B** = cleanup + error-recovery loop: structural consolidation (e.g. demo-route consolidation if the repo has one), leftover-import sweep, config sweep, final verification, error recovery.
+- **Phase B** = cleanup + error-recovery loop: structural consolidation (e.g. demo-route consolidation if the repo has one), leftover-import sweep, PrimeFlex leftover / dead-class check (`dead-class-check.cjs`), config sweep, final verification, error recovery.
 - Ensure contiguous numbering per phase: A.1, A.2, ... B.1, B.2, ...
 - Record the source (MCP tool / URL) for every mapping (Material: each **pair**; Optimus: the **rename** reference URL).
 
@@ -114,7 +128,7 @@ STRICTLY use the template from [UI_MIGRATION_PROGRESS.template.md](../templates/
 
 Show: gate results (1–3), version profile, tasks by phase, target mapping, PrimeFlex→Tailwind surfaces, ambiguous items, and the planned v9 cleanup handoff (items/conditions to be confirmed at final validation). Do NOT include time estimates. Do NOT start execution — the orchestrator handles the approval gate.
 
-**Versioned cleanup handoff (always include):** For an actual OneCX v8 profile, record which dependency/style consumers require PrimeNG/PrimeFlex/PrimeIcons and keep only those required. At final completion, include a separate “Remove after Angular 22 / OneCX v9 upgrade” checklist covering the local theme adapter, any `tw-` Tailwind prefix/classes, Tailwind v3/plugin/build config, PrimeFlex CSS/package, PrimeNG/PrimeIcons packages and federation entries. Mark each item remove/replace/retain only with evidence/condition; use the v9 reference app for comparison. Never promise all packages can be removed without checking v9 peers and source.
+**Versioned cleanup handoff (always include):** For an actual OneCX v8 profile, record which dependency/style consumers require PrimeNG/PrimeFlex/PrimeIcons and keep only those required. At final completion, include a separate “Remove after Angular 22 / OneCX v9 upgrade” checklist covering the local theme adapter, any `tw-` Tailwind prefix/classes, Tailwind v3/plugin/build config, PrimeFlex CSS/package, PrimeNG/PrimeIcons packages and federation entries. Mark each item remove/replace/retain only with evidence/condition; use the v9 reference app for comparison. Never promise all packages can be removed without checking v9 peers and source. The handoff must also list: scripts/Dockerfile/CI steps that rename or rewrite built `styles.*.css`, v3-only workarounds (`tw-border-solid tw-box-border`), Material/CDK residue as a developer decision (default RETAIN, never removed without a quoted answer), and the packages to add at v9 (see `ui-migration-onecx-version-compat.instructions.md` section 8).
 
 ## Context Retention
 

@@ -46,20 +46,20 @@
 
 ### What CHANGES (import + identifier + asset layer, `.ts` / `.mts` / `angular.json`)
 
-| PrimeNG                                 | Optimus UI                                                    | Layer                                                                                                                                            |
-| --------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `primeng`                               | `@openng/optimus-ui`                                          | package / import base                                                                                                                            |
-| `primeng/<sub>` (e.g. `primeng/button`) | `@openng/optimus-ui/<sub>` (e.g. `@openng/optimus-ui/button`) | import subpath — **suffix kept**                                                                                                                 |
-| `providePrimeNG`                        | `provideOptimus`                                              | config identifier (`@openng/optimus-ui/config`)                                                                                                  |
-| `PrimeNGConfigType`                     | `OptimusConfigType`                                           | config identifier                                                                                                                                |
-| `primeicons`                            | `@openng/icons`                                               | package / icon stylesheet                                                                                                                        |
+| PrimeNG                                 | Optimus UI                                                    | Layer                                                                                                                              |
+| --------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `primeng`                               | `@openng/optimus-ui`                                          | package / import base                                                                                                              |
+| `primeng/<sub>` (e.g. `primeng/button`) | `@openng/optimus-ui/<sub>` (e.g. `@openng/optimus-ui/button`) | import subpath — **suffix kept**                                                                                                   |
+| `providePrimeNG`                        | `provideOptimus`                                              | config identifier (`@openng/optimus-ui/config`)                                                                                    |
+| `PrimeNGConfigType`                     | `OptimusConfigType`                                           | config identifier                                                                                                                  |
+| `primeicons`                            | `@openng/icons`                                               | package / icon stylesheet                                                                                                          |
 | `primeicons/primeicons.css`             | keep `primeicons/primeicons.css`                              | OneCX v8 and v9 both use it. Import ONE icon font only; adding `@openng/icons/openng-icons.css` as well causes a `.pi` font clash. |
-| `PrimeIcons`                            | `OpenngIcons`                                                 | icon constants class (old still compiles via a deprecated alias; use the new name)                                                               |
-| `@primeuix/themes`                      | `@openng/optimus-ui-themes`                                   | theme preset package (e.g. `@openng/optimus-ui-themes/aura`)                                                                                     |
-| `@primeuix/styled`                      | `@openng/optimus-ui-styled`                                   | styled-mode package                                                                                                                              |
-| `@primeuix/styles`                      | `@openng/optimus-ui-styles`                                   | unstyled-mode package                                                                                                                            |
-| `@primeuix/utils`                       | `@openng/optimus-ui-utils`                                    | utils package                                                                                                                                    |
-| `@primeuix/motion`                      | `@openng/optimus-ui-motion`                                   | motion package                                                                                                                                   |
+| `PrimeIcons`                            | `OpenngIcons`                                                 | icon constants class (old still compiles via a deprecated alias; use the new name)                                                 |
+| `@primeuix/themes`                      | `@openng/optimus-ui-themes`                                   | theme preset package (e.g. `@openng/optimus-ui-themes/aura`)                                                                       |
+| `@primeuix/styled`                      | `@openng/optimus-ui-styled`                                   | styled-mode package                                                                                                                |
+| `@primeuix/styles`                      | `@openng/optimus-ui-styles`                                   | unstyled-mode package                                                                                                              |
+| `@primeuix/utils`                       | `@openng/optimus-ui-utils`                                    | utils package                                                                                                                      |
+| `@primeuix/motion`                      | `@openng/optimus-ui-motion`                                   | motion package                                                                                                                     |
 
 ### What does NOT change (selectors / icons / PrimeFlex)
 
@@ -156,7 +156,7 @@ Read that file for every PrimeFlex→Tailwind task. Do NOT duplicate or re-deriv
 - **Bootstrap/module dedup**: the `provideOptimus` provider that belongs in the root bootstrap must not be duplicated per component — keep shared providers in `bootstrap.ts`/`app.config.ts`, component-scoped imports in the component. During the transition both `providePrimeNG` (for `pre_loaders`/OneCX v8) and `provideOptimus` (for app code) may coexist — keep both, dedup within each.
 - **Deferred v9 cleanup is mandatory**: at final completion, write a concrete “Remove after Angular 22 / OneCX v9 upgrade” checklist. Assess the v8 theme adapter, any temporary Tailwind prefix/classes, Tailwind v3 plugin/config, PrimeFlex/PrimeNG/PrimeIcons and federation entries. Mark each remove/replace/retain with evidence. Do not remove a package in v8 unless installed OneCX dependencies, CSS, imports and `npm ls` prove it is no longer needed. See `ui-migration-onecx-version-compat.instructions.md`.
 - **Legacy styling untouched**: `@onecx/portal-layout-styles` and everything under `pre_loaders/**` are out of scope — grep hits there are recorded as "excluded — pre_loaders/legacy scope (kept on PrimeNG)", never edited.
-- **Visual check is mandatory for user-visible tasks**: devserver + clean build + report local URL to the developer before marking the task done. Unchanged selectors do not guarantee visual parity; check theme tokens, PrimeFlex/Tailwind collisions, overlays and icons.
+- **Visual check is mandatory for user-visible tasks**: clean build, then the OneCX test page of `ui-migration-browser-check.instructions.md` (`serve`, `check <route>`); report the TEST-PAGE URL to the developer before marking the task done. Never report the `ng serve` devserver URL: it has no Shell theme scope and no Shell global CSS. Unchanged selectors do not guarantee visual parity; check theme tokens, PrimeFlex/Tailwind collisions, overlays and icons.
 
 ## Task-Specific Applicability Rules
 
@@ -194,4 +194,4 @@ Read that file for every PrimeFlex→Tailwind task. Do NOT duplicate or re-deriv
 - [ ] OneCX v8 theme changes propagate to Optimus and overlays; runtime proof recorded (or explicitly blocked)
 - [ ] Explicit v9 cleanup handoff lists every temporary v8 adapter/config/prefix/dependency with its removal condition; no blanket removal claim
 - [ ] `npm run build` → `npm run lint` → `npm run test` all green (full output read, not just exit code)
-- [ ] Devserver visual pass reported to the developer
+- [ ] Test-page URL of the browser check reported to the developer (not the devserver URL)

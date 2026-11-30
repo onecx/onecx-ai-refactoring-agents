@@ -1,6 +1,7 @@
 ---
-description: "Use when replacing PrimeFlex utility classes with Tailwind: lookup table, measured-value rule, tw- prefix usage and size-parity evidence."
+description: 'Use when replacing PrimeFlex utility classes with Tailwind: lookup table, measured-value rule, tw- prefix usage and size-parity evidence.'
 ---
+
 # PrimeFlex → Tailwind Migration Data (SHARED — target-independent)
 
 <!--
@@ -82,7 +83,23 @@ Example: `p-4` → `tw-p-6`, `mb-2` → `tw-mb-2`, `gap-3` → `tw-gap-4`, `px-4
 | `col-N`, `md:col-N`                                       | `tw-col-span-N`, `md:tw-col-span-N`                                                     |
 | `w-N` percent such as `w-6`                               | `tw-w-1/2` (use the fraction that equals the percentage)                                |
 
-**Theme colours** (Optimus Tailwind plugin; these are the only colour classes to use):
+**Gutter model for `grid` / `col-N` (the table row above is only a starting point; choose ONE model):** PrimeFlex `.grid` has negative margins and every `.col-N` carries `0.5rem` padding, so the gutter between columns is made by the column padding (0.5rem + 0.5rem = 1rem). In Tailwind use exactly one of: (a) keep the column padding (`tw-p-2`) and do NOT add `tw-gap-*` to the grid, or (b) use `tw-gap-*` on the grid and do NOT add padding to the columns. Never both: the gutter doubles. Never add a `gap-*` utility to an element that already has one (the converted `gap-N` and the added one compete and the winner depends on CSS order, not attribute order). Measure the old gutter and pick the value that reproduces it.
+
+**Responsive variants: keep every one.** `sm:`, `md:`, `lg:` and `xl:` stay on the converted token, and the base token stays too: `w-full md:w-30rem` becomes `tw-w-full md:tw-w-[30rem]`. Never merge the variant into the bare token (`tw-w-full tw-w-[30rem]` drops the breakpoint: the element is always 100% wide, so an inline label above it wraps to its own line). A token scan for whole tokens (`w-30rem`) skips `md:w-30rem`; split on `:` first. PrimeFlex breakpoints (576, 768, 992, 1200px) differ from Tailwind's (640, 768, 1024, 1280px) while the names map 1:1; record that shift once in the task evidence. Run the check with `--baseline` (below) to prove no breakpoint was lost.
+
+**v3-only workaround, mark for removal:** `tw-border-solid tw-box-border` next to `tw-border` exists only because the v3 setup has no preflight (`border` sets the width only). Tailwind v4's `border` already sets a solid style, so these two classes are redundant after the move to v4. List them in the v9 handoff as 'remove at Tailwind v4'.
+
+**PrimeFlex categories the sweep MUST cover.** A class you forget keeps working while PrimeFlex is installed (OneCX v8), so the build and the browser check stay green and it only dies when PrimeFlex is removed at v9. Cover: spacing, flex/align/justify, display, `w-*`/`h-*`, **`max-w-*` / `min-w-*` / `max-h-*` / `min-h-*`**, rem sizes (`w-18rem`), typography, borders and radius, colours, `overflow-*`, `position`, `z-*`, `opacity`, `shadow-*`, and responsive variants (`sm:`/`md:`/`lg:`/`xl:`). Look in `class="..."`, `styleClass="..."`, `[class]`, `[ngClass]` and inline templates in `.ts` files.
+
+**Dead-class check (MANDATORY at the end of every PrimeFlex→Tailwind task and again in Phase B).** Run the script in the flow's `templates/` folder (`dead-class-check.cjs`) after `npm run build`:
+
+```bash
+node <templates>/dead-class-check.cjs dist/<project>/styles.css --src src/app --prefix tw- --primeflex node_modules/primeflex/primeflex.css --baseline <commit before the migration>
+```
+
+It lists (1) `PRIMEFLEX LEFTOVER`: un-prefixed classes still defined by the installed PrimeFlex, which are unconverted classes that only work because PrimeFlex is installed, and (2) `UNDEFINED`: classes in templates that no built CSS defines. Both lists must be empty. The script also reports (3) `CONFLICT`: one class attribute with two utilities of the same property and variant (`tw-w-full tw-w-[30rem]`), (4) `LOST BREAKPOINT`: a file with fewer `sm:`/`md:`/`lg:`/`xl:` tokens than in the baseline (verify each; a removed element is the only valid reason), (5) `THEME VARIABLE`: an arbitrary `[var(--p-...)]` value (see Theme colours). Every list must be empty. A class that was already undefined before the migration is not "pre-existing, accept" when it is a Tailwind utility that only lacks the `tw-` prefix (`flex-col`, `w-[25rem]`): add the prefix. Accept an UNDEFINED class only when the app defines it itself. An app-defined class (defined in component styles) may be accepted with `--ignore`, with the evidence recorded in the task. PrimeNG helper classes without a utility equivalent (for example `p-fluid`) are library classes: keep or drop them on purpose and record the decision. Paste the script output into the task evidence.
+
+**Theme colours** (Optimus Tailwind plugin; theme tokens use these classes):
 
 | PrimeFlex                      | Tailwind                                 |
 | ------------------------------ | ---------------------------------------- |
@@ -92,6 +109,8 @@ Example: `p-4` → `tw-p-6`, `mb-2` → `tw-mb-2`, `gap-3` → `tw-gap-4`, `px-4
 | `border-400`                   | `tw-border-surface-400`                  |
 | `text-color-secondary`         | `tw-text-surface-600`                    |
 | `bg-primary`                   | `tw-bg-primary tw-text-primary-contrast` |
+
+**Palette colours** (`text-orange-600`, `text-green-600`, `bg-red-100`, `border-blue-500`, ...): use the Tailwind default palette with the same name and the prefix (`tw-text-orange-600`). The Optimus plugin ADDS `primary*` and `surface-*` and keeps the default palette; prove it with `node -e "console.log(Object.keys(require('tailwindcss/resolveConfig')(require('./tailwind.config.js')).theme.colors))"` instead of reading only the plugin file. Never copy PrimeFlex's value as an arbitrary value (`tw-text-[var(--p-orange-600)]`): the OneCX theme does not publish the palette variables at runtime (measured: empty), so the colour silently falls back to the inherited colour and the build and lint stay green.
 
 A class that is not listed: read its declaration in `node_modules/primeflex/primeflex.css`, then write the
 same value as a Tailwind arbitrary value (`tw-w-[18rem]`, `tw-text-[1.75rem]`). Do not stop and do not ask.

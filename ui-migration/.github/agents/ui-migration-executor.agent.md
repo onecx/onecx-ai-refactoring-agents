@@ -1,7 +1,21 @@
 ---
 name: ui-migration-executor
 description: "Execute ONE PrimeNG → (Angular Material | Optimus UI) / PrimeFlex → Tailwind migration task per invocation. The target UI library is read from the progress file's `Target:` field (never defaulted). Fetch component API docs (MCP for Material, web fetch of docs for Optimus), audit usage in the repo, understand the element's use-case and CSS, replace with the target library / Tailwind, scoped-validate (specific-file test + build), update UI_MIGRATION_PROGRESS.md."
-tools: [read, search, execute, edit, web, todo, primeng/*, angular-cli/*, tailwind/*, ngm-dev-blocks/*, npm-sentinel/*, onecx-docs-mcp/*]
+tools:
+  [
+    read,
+    search,
+    execute,
+    edit,
+    web,
+    todo,
+    primeng/*,
+    angular-cli/*,
+    tailwind/*,
+    ngm-dev-blocks/*,
+    npm-sentinel/*,
+    onecx-docs-mcp/*,
+  ]
 user-invocable: false
 ---
 
@@ -141,6 +155,8 @@ If grep returns 0 hits for ALL patterns → task is `[-]` (record as not applica
 - **Material**: re-run the SAME greps from Step 3 for the OLD patterns. If ANY `@primeng/<component>` import or `<p-...>` tag from this task's scope still exists in scope files → you missed it. Fix now. Only proceed when old-pattern grep returns zero hits (excluding `pre_loaders/**`).
 - **Optimus**: re-run the greps for the OLD **import** patterns. If any `primeng/<sub>` import remains in an **app-owned** file in this task's scope → you missed the rename. Fix now. **`<p-...>` tags MUST still be present** (they are unchanged) — a `p-*` selector that is _missing_ or was renamed to a non-`p-` prefix is a failure, and any leftover `primeng/` import under `pre_loaders/**` / OneCX v8 files is _expected_ (kept), not a miss.
 
+- **Tailwind tasks (both targets)**: after the post-change sweep run the dead-class check (`dead-class-check.cjs` in the flow's `templates/` folder, usage in `ui-migration-primeflex-to-tailwind.instructions.md`) on a fresh build and paste the output into the task evidence. Any `PRIMEFLEX LEFTOVER` or `UNDEFINED` entry means the task is not complete.
+
 ### Step 5: Fix Errors (Mandatory — Error-Fixing Protocol)
 
 Errors during execution are your job to fix in THIS invocation:
@@ -178,20 +194,20 @@ Every task with file changes validates **scoped** to the changed files plus the 
 1. **Build**: `npm run build` (or `angular-cli/run_target`). Must pass. Read COMPLETE output — return code alone is not enough.
 2. **Spec of each changed file (ONLY those)**: for every file you changed, look for its spec in the same folder (`<name>.spec.ts`, e.g. `overview.component.html` or `.ts` → `overview.component.spec.ts`). For each spec that exists, run it by path: `npx ng test --watch=false --browsers=ChromeHeadless --include=<path/to/that.spec.ts>`. Must pass. Do NOT use `npm run test` — in many repos it is a no-op `echo` and "passes" without running anything. If a changed file has no spec, write `no spec file for <path>` in the evidence and move on; do not run the full suite or invent a test. Update the spec's imports if the migration changed them.
 3. **Lint**: 0 errors, 0 NEW warnings vs the recorded baseline. (Scoped to changed files if the repo supports it; otherwise full lint — lint is cheap and must stay green.)
-4. **Runtime check (when task touches user-visible UI)**: start `angular-cli/devserver_start`, wait for a clean build, report the local URL to the user for a visual sanity check before marking the task done; stop the devserver afterwards.
+4. **Runtime check (when task touches user-visible UI)**: run `npm run build`, then check the touched route(s) on the OneCX test page as described in `.github/instructions/ui-migration-browser-check.instructions.md` (download the runner once per migration run, record its work folder in the progress file and reuse it for later tasks; `init`, `serve`, `check <route>`). Report the TEST-PAGE URL (`http://localhost:<port>/test/<route>`) to the user. Never report the `ng serve` / devserver URL as the visual check: it has no Shell theme scope and no Shell global CSS, so colours and link styles differ. The devserver is only a compile feedback loop.
 5. If the task is `[-]` with zero file changes → skip validation, record `Validation: skipped (no file changes — task not applicable)`.
 6. **Log which method was used** (scoped `--include`/`--config` / full / devserver) in the Validation evidence.
 
 ### Step 7: Update UI_MIGRATION_PROGRESS.md
 
-Find the exact task entry and update in-place with all 8 evidence fields:
+Find the exact task entry and update in-place with all 8 evidence fields (plus the task's `Started:` and `Completed:` timestamps from `date -Iseconds`, see State Management, Time log):
 
 1. **Source pages** — MCP tool calls / URLs / `node_modules/<pkg>` (last-resort: the `.d.ts`/`package.json`/asset traced + verified when the MCP/URL was unreachable) used for this task (Material: the chosen component pair; Optimus: the rename reference — there is no pair)
 2. **Applicability** — which patterns hit, which didn't (from Step 3)
 3. **Repository evidence** — grep command + hit count + file list per pattern
 4. **Sub-steps executed** — the checklist from Step 2, marked done
 5. **Files changed** — exact file list
-6. **Validation** — scoped build + changed-file test + lint results (+ devserver check for UI tasks), with the scoped method used
+6. **Validation** — scoped build + changed-file test + lint results (+ test-page check for UI tasks), with the scoped method used
 7. **Final outcome** — success (after N fix rounds) / not applicable / escalated
 8. **Edge cases** — behavioral differences, out-of-scope hits (`pre_loaders`), decisions made
 

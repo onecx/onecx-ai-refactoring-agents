@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh auth status)",
+      "Bash(date -Iseconds)",
+      "Bash(gh release view *)",
+      "Bash(gh release download *)",
+      "Bash(set -euo pipefail)",
+      "Bash(mkdir -p *onecx-component-tests*)",
+      "Bash(mktemp -d *onecx-component-tests*)",
+      "Bash(test *)",
+      "Bash(printf *)",
+      "Bash(awk -v file=* *)",
+      "Bash(sha256sum --check *)",
+      "Bash(tar -xzf * --no-same-owner --no-same-permissions)",
+      "Bash(node *onecx-component-tests/*/run-test-instance/onecx-test.mjs *)",
+      "Bash(node *templates/browser-probe.cjs *)",
+      "Bash(node *templates/dead-class-check.cjs *)",
+      "Bash(npm install --no-save --prefix *onecx-test/tools* playwright)",
+      "Bash(npx --prefix *onecx-test/tools* playwright install chromium)",
+      "Edit(~/.cache/onecx-component-tests/**)",
+      "Edit(~/.cache/onecx-test/**)",
+      "Read(~/.cache/onecx-component-tests/**)",
+      "Read(~/.cache/onecx-test/**)"
+    ]
+  }
+}

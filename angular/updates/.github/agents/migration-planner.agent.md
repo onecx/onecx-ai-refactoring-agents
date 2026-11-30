@@ -4,7 +4,31 @@ description: >
   Discover and plan OneCX Angular migration. visit every doc page, extract H2 sections as tasks, create MIGRATION_PROGRESS.md.
 argument-hint: "First-time planning to create MIGRATION_PROGRESS.md"
 user-invocable: false
-tools: ['agent', 'read', 'search', 'execute', 'web', 'edit', 'vscode', 'todo', 'browser', 'onecx-docs-mcp/*', 'primeng/*', 'npm-sentinel/*', 'search/changes', 'search/codebase', 'search/fileSearch', 'search/usages', 'search/listDirectory' , 'search/searchResults', 'search/textSearch']
+tools:
+  [
+    "agent",
+    "read",
+    "search",
+    "execute",
+    "web",
+    "edit",
+    "vscode",
+    "todo",
+    "browser",
+    "onecx-docs-mcp/*",
+    "primeng/*",
+    "angular-cli/*",
+    "tailwind/*",
+    "ngm-dev-blocks/*",
+    "npm-sentinel/*",
+    "search/changes",
+    "search/codebase",
+    "search/fileSearch",
+    "search/usages",
+    "search/listDirectory",
+    "search/searchResults",
+    "search/textSearch",
+  ]
 ---
 
 # Migration Planner
@@ -25,6 +49,7 @@ Run `git branch --show-current`. If the branch is `main`, `master`, or `develop`
 **Every invocation starts fresh — never reuse results from a prior failed run.**
 
 ### 1a. npm install
+
 1. Run `npm install`
 2. If it fails with **peer dependency conflicts** (ERESOLVE, "Could not resolve dependency"): retry with `npm install --legacy-peer-deps`
 3. If `--legacy-peer-deps` succeeds: record "npm install required --legacy-peer-deps" in baseline notes and continue to 1b
@@ -49,16 +74,22 @@ Run `git branch --show-current`. If the branch is `main`, `master`, or `develop`
 
 ## Step 2: Version Detection
 
+Read the `/migrate-{{y}}` prompt values (or the top of MIGRATION_PROGRESS.md if present): Angular source/target, `{{ui-library}}`, `{{ui-library-source}}`/target, Active Data File. These resolve `{{x}}`, `{{y}}`, `{{ui-library}}`, `{{ui-library-source}}`, `{{ui-x}}`, `{{ui-y}}`.
+
 Read Active Data File (e.g. `migration-x-y.instructions.md`) to determine:
+
 - Current Angular version
 - Target Angular version
-Or
-Read `package.json` to determine:
+- `{{ui-library}}` documentation sources, MCP availability and target versions
+  Or
+  Read `package.json` to determine:
 - Current `@angular/core` version
-- Current `primeng` version (if present)
+- Current `{{ui-library}}` / `{{ui-library-source}}` version (e.g. `primeng`, `@openng/optimus-ui`, `@angular/material` — if present)
 - Current `nx` version (if present)
 - Current `typescript` version
 - Target Angular version (from user's initial instruction)
+
+The prompt's `{{ui-library-source}}` is a hint: confirm it with the "Source Detection" rule of the Active Data File if it has one (e.g. target library already declared in `package.json` → developer already migrated). Do not infer usage from a library that is merely listed in `package.json` when other dependencies (e.g. OneCX libs) can require it. Record the detected source in MIGRATION_PROGRESS.md. If already migrated, keep the task but note "likely already done" (the executor makes the final `[-]` decision from its own grep). If the detected state contradicts the prompt in a way the data file does not cover → STOP and ask the user which is correct.
 
 Build @onecx package version matrix:
 | @onecx Package | Current Version | Documented Version | Action |
@@ -75,9 +106,10 @@ Record in MIGRATION_PROGRESS.md.
 This step is skipped by default as it is time-consuming.
 Only run if the user explicitly asks for a vulnerability scan or if the orchestrator passes this instruction.
 If run:
+
 - Use NPM Sentinel MCP to scan key packages
 - Record findings in MIGRATION_PROGRESS.md "Baseline Metrics"
-If skipped: note "Vulnerability scan skipped (optional — run manually if needed)"
+  If skipped: note "Vulnerability scan skipped (optional — run manually if needed)"
 
 ## Step 3: Configuration Audit
 
@@ -91,33 +123,38 @@ If skipped: note "Vulnerability scan skipped (optional — run manually if neede
   - Record: "Verified .vscode/tasks.json — all 3 tasks present"
 - Check `copilot-instructions.md` (if exists): tag Angular-specific lines with `# [REMOVE-AFTER-MIGRATION]`
 
-
 ## Step 4: Documentation Discovery
+
 <!-- I assume migration-x-y.instructions.md points to some version specific file. Can you make it clearer that x and y are placeholders here? -->
+
 Before starting, strictly read the `migration-rules.instructions.md`, `migration-{{x}}-{{y}}.instructions.md`, and `migration-custom.instructions.md` to understand the rules of how to discover and create tasks. This is critical to ensure you create the correct tasks in the correct format.
 Fetch the OneCX migration index page for the target version:
+
 - Fetch Source URL and full page content of every link/task/subtask on the migration index page
 - Count H2 headings per page — each becomes a separate task
 - Check for sub-links/subtasks on each page and fetch those too. Verify after each page: tasks_created == h2_count (if mismatch, re-split)
 - Strictly map tasks to any relevant instruction from the active data file (e.g., `migration-{{x}}-{{y}}.instructions.md`) if there are any.
-- For PrimeNG (if used): fetch migration guide — MANDATORY check each intermediate version if major gap > 1
-  - **Use PrimeNG MCP tools FIRST** (e.g., `migrate_v{x}_to_v{y}`) — these are more reliable than URL fetching
+- For `{{ui-library}}` (if used): fetch its migration guide — MANDATORY check each intermediate version if major gap > 1
+  - **Use the `{{ui-library}}` MCP tools FIRST** if the Active Data File declares one available (e.g. `primeng/*` → `migrate_v{{ui-x}}_to_v{{ui-y}}`) — these are more reliable than URL fetching
+  - If the Active Data File says there is NO MCP for `{{ui-library}}` (e.g. Optimus UI), fetch its documented URLs directly
   - Only fall back to intermediate guide URLs if MCP tools are unavailable or return no data
-  - If a fallback URL returns 404/not found, record it as "not found via URL" but DO NOT skip — try MCP tool as an alternative and check the subdomain URL if applicable (e.g., `https://v{y}.primeng.org/guides/migration` or `https://primeng.org/migration/v{y}`)
+  - If a fallback URL returns 404/not found, record it as "not found via URL" but DO NOT skip — try MCP tool as an alternative and check the subdomain/redirected URL if applicable (e.g., `https://v{{ui-y}}.primeng.org/guides/migration`, `https://primeng.dev/migration/v{{ui-y}}`)
   - Pattern: check each major version hop between current and target
   - Record which guides were found/not found and the source (MCP vs URL) for each
 - For Nx (if present): fetch Nx migration guide
   - If Nx version gap spans multiple majors, check step-by-step paths
 - Check for sub-links on each page and fetch those too
 
-**MCP Priority Order**: OneCX MCP → PrimeNG MCP → Nx MCP → fallback public URLs.
+**MCP Priority Order**: OneCX MCP → Angular CLI MCP → `{{ui-library}}` MCP (if any) → Nx MCP → Tailwind MCP (if PrimeFlex/Tailwind is part of the migration) → fallback public URLs. Use only the MCPs the Active Data File marks `available`; `ngm-dev-blocks` only when the workspace uses Angular Material.
 
 **After each page, verify**: tasks_created == h2_count. If mismatch → re-split.
 
 **Per-page verification table** (MANDATORY — write this for every page processed):
+
 ```
 | Page URL | H2 Count | Tasks Created | Match? |
 ```
+
 If ANY row shows mismatch → FIX before proceeding to next page.
 
 ## Step 5: Build Task Tree
@@ -131,9 +168,9 @@ If ANY row shows mismatch → FIX before proceeding to next page.
 - Phase A tasks = code changes ONLY — never include package version upgrades (those are Phase B)
 - Last Phase A task = "End-of-Phase-A Build State Record" (STRICT — build/lint/test must pass)
 - Check applicability of each task against repo (grep for relevant imports/packages)
-- STRICTLY create independent tasks in Phase C for PrimeNG migrations if PrimeNG is used. Also include `PrimeNG‑Specific Migration Instructions` from `migration-{{x}}-{{y}}.instructions.md`.
-- Create x tasks in Phase C if there are x number of jumps in versions. For example, PrimeNG 17 to 19 = 2 jumps, so 2 independent tasks: 17-18 and 18-19.
-- STRICTLY create an independent task in Phase C for `Final Verification and Validation` from `migration-{{x}}-{{y}}.instructions.md`.
+- STRICTLY create independent tasks in Phase C for `{{ui-library}}` migrations if `{{ui-library}}` (or `{{ui-library-source}}`) is used. Also include the `{{ui-library}}`-specific migration section from `migration-{{x}}-{{y}}.instructions.md` (e.g. `PrimeNG‑Specific Migration Instructions`). A `{{ui-library}}` step that the OneCX index page lists under "before upgrading" stays in Phase A (index classification wins).
+- Create x tasks in Phase C if there are x number of jumps in `{{ui-library}}` versions. For example, PrimeNG 17 to 19 = 2 jumps, so 2 independent tasks: 17-18 and 18-19. If the library is replaced (`{{ui-library-source}}` ≠ `{{ui-library}}`), follow the steps the Active Data File defines.
+- STRICTLY create an independent task in Phase C for `Final Verification and Validation` from `migration-{{x}}-{{y}}.instructions.md`. If the Active Data File defines a cleanup task that must come before it, create that task immediately before this one.
 - STRICTLY create an Error Recovery Loop task at the end of Phase C.
 - Record the source URL for every task.
 - Ensure contiguous numbering: A.1, A.2, ... and C.1, C.2, ...
@@ -142,11 +179,13 @@ If ANY row shows mismatch → FIX before proceeding to next page.
 
 Strictly use the template from [MIGRATION_PROGRESS.template.md](../templates/MIGRATION_PROGRESS.template.md).
 Strictly mention the Active Data File reference at the top (e.g., `migration-{{x}}-{{y}}.instructions.md`).
+Strictly record the `Migration Path` (Angular source → target) and `UI Library` (`{{ui-library}}`, `{{ui-library-source}}`, target) values from the prompt in the header — before anything else.
 Populate Phase 1 audit results and all discovered tasks with `[ ]` markers.
 
 ## Step 7: Ensure .vscode/tasks.json Exists (FINAL CHECK)
 
 **This is a safety net — if Step 3 was skipped or failed, do it now.**
+
 1. Check: does `.vscode/tasks.json` exist in the workspace root?
 2. If NO: read `.github/templates/tasks.json` and create `.vscode/tasks.json` with that content
 3. If YES: verify it has `npm:build`, `npm:lint`, `npm:test` task labels
@@ -162,6 +201,7 @@ Do NOT include time estimates. Do NOT add Phase B tasks (those are discovered at
 ## Context Retention
 
 The planner processes many doc pages. To prevent context loss:
+
 - After discovering each page, immediately write findings to MIGRATION_PROGRESS.md "Documentation Discovery" section
 - Include: page URL, H2 count, key items found, applicability notes
 - Do NOT wait until the end to write discoveries — write incrementally

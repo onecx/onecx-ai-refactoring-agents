@@ -1,7 +1,7 @@
 ---
-description: "Start or continue the PrimeNG → (Angular Material | Optimus UI) UI migration (Material = component swap; Optimus v1 = component package/identifier rename plus version-specific OneCX theme/CSS compatibility; both include PrimeFlex → Tailwind). The target library is chosen by the developer (never defaulted)."
+description: 'Start or continue the PrimeNG → (Angular Material | Optimus UI) UI migration (Material = component swap; Optimus v1 = component package/identifier rename plus version-specific OneCX theme/CSS compatibility; both include PrimeFlex → Tailwind). The target library is chosen by the developer (never defaulted).'
 name: migrate-primeng
-argument-hint: "[continue | start | status | validate | skip <N> | help] (default: continue)"
+argument-hint: '[continue | start | status | validate | skip <N> | help] (default: continue)'
 agent: ui-migration-orchestrator
 ---
 
@@ -81,7 +81,7 @@ Stop and return to the user when ANY:
 - Executor fixed a build, lint, or test error (user should review the fix)
 - Executor changed ≥5 files in one task (review scope)
 - Executor reports an ambiguous **target mapping** (Material: a candidate **pair**; Optimus: app-owned vs `pre_loaders`/OneCX-v8 scope), a behavioral difference with no clean equivalent, or a version-mismatch (needs a decision)
-- A user-visible UI task completed (visual devserver check was reported)
+- A user-visible UI task completed (the test-page URL of the browser check was reported, not the devserver URL)
 - A phase boundary is reached (end of Phase A, or Phase B)
 - The final cleanup task completed (report final verification)
 
