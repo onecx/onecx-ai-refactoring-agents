@@ -1,0 +1,18 @@
+{
+  "_comment": "Terminal approval rules for the browser check. Copilot sessions read chat.tools.terminal.autoApprove from the developer's USER settings; merge this block there. Workspace .vscode/settings.json only applies to the deprecated Local harness.",
+  "chat.tools.terminal.autoApprove": {
+    "gh auth status": true,
+    "date -Iseconds": true,
+    "gh release view": true,
+    "gh release download": true,
+    "sha256sum --check": true,
+    "tar -xzf": true,
+    "mkdir -p": true,
+    "mktemp -d": true,
+    "/^node .*\\/onecx-component-tests\\/[^ ]+\\/run-test-instance\\/onecx-test\\.mjs /": true,
+    "/^node .*\\/templates\\/browser-probe\\.cjs /": true,
+    "/^node .*\\/templates\\/dead-class-check\\.cjs /": true,
+    "/^npm install --no-save --prefix .*\\/onecx-test\\/tools\"? playwright$/": true,
+    "/^npx --prefix .*\\/onecx-test\\/tools\"? playwright install chromium$/": true
+  }
+}

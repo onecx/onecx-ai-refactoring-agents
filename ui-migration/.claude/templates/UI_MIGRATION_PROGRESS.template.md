@@ -1,6 +1,9 @@
 # UI Migration Progress: PrimeNG → [Angular Material | Optimus UI]
 
-Date Started: **[YYYY-MM-DD]**
+Started: **[YYYY-MM-DDTHH:MM:SS+hh:mm — output of `date -Iseconds` when this file is created; never changed afterwards]**
+Last Updated: **[`date -Iseconds`; refreshed on every write to this file]**
+Completed: **[`date -Iseconds` when Status becomes Completed or PARTIAL; `-` until then]**
+Duration: **[Completed − Started as `Xh Ym` (wall clock, includes waiting for the developer); `-` until then]**
 Repository: **[path/to/repo]**
 Git Branch: **[branch name]**
 Target: **[Angular Material | Optimus UI]** — chosen by the developer, NEVER defaulted. On resume, use this value (do not re-ask or switch — a different target starts a fresh progress file).
@@ -49,7 +52,7 @@ Working visual reference: **[path + installed Angular / OneCX / target / Tailwin
 | Tailwind CSS                | [present / missing] | PrimeFlex→Tailwind target (BOTH Material and Optimus); if missing, configure first                                                                                                           |
 | Tailwind utility namespace  | [X]                 | Record prefix decision (none / temporary `tw-` / other), collision evidence and cleanup plan.                                                                                                |
 
-**Target version = [X]** — Material: `@angular/material` major MUST equal `@angular/core` major. Optimus: `@openng/optimus-ui` major per the installation page (v1→Angular 21, v2→Angular 22) — pin the major. Note any install requirement (a design-system install requires developer confirmation).
+**Target version = [X]** — Material: `@angular/material` major MUST equal `@angular/core` major. Optimus: `@openng/optimus-ui` major per the installation page (v1→Angular 21, v2→Angular 22) — use a caret range (`^<major>`). Note any install requirement (a design-system install requires developer confirmation).
 
 ---
 
@@ -195,7 +198,7 @@ Working visual reference: **[path + installed Angular / OneCX / target / Tailwin
 - [ ] Tailwind `content` config covers edited templates; utilities built
 - [ ] `primeng`/`primeflex`/`primeicons` decisions match installed peer dependencies, CSS imports and source/runtime usage; deferred v9 cleanup is documented with evidence
 - [ ] `npm run build` → `npm run lint` → `npm run test` all green (**full** output read)
-- [ ] Devserver visual pass reported to the developer
+- [ ] Test-page URL of the browser check reported to the developer (not the devserver URL)
 - [ ] Browser check done per `.claude/instructions/ui-migration-browser-check.instructions.md`: runner release tag + checksum OK, URLs, test page file and screenshot paths recorded (or `BLOCKED: <reason>`)
 
 **Material only:**

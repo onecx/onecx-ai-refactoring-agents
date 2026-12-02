@@ -53,7 +53,7 @@ Before Discovery or execution, confirm BOTH MCP servers are configured in the ta
   - `mcp__angular-cli__search_documentation` (pass installed `@angular/core` major as `version`) — Angular.dev / Material **API reference** lookups
   - `mcp__angular-cli__list_projects` — project/test-framework discovery
   - `mcp__angular-cli__run_target` — build/lint/test execution
-  - `mcp__angular-cli__devserver_start` / `devserver_wait_for_build` / `devserver_stop` — live build feedback + visual check for user-visible UI changes
+  - `mcp__angular-cli__devserver_start` / `devserver_wait_for_build` / `devserver_stop` — live build feedback (not the visual check; that is the test page of the browser-check file)
 - **purpose**: NEW-side API reference + build/devserver **validation** loops
 
 ### ngm-dev-blocks MCP (dedicated Angular Material generator)
@@ -149,7 +149,7 @@ Read that file for every PrimeFlex→Tailwind task. Do NOT duplicate or re-deriv
 - **Bootstrap/module dedup**: Material module imports or providers that belong to the root bootstrap must not be duplicated per component — keep shared providers in `bootstrap.ts`/`app.module.ts`, component-scoped imports in the component.
 - **Version-aware dependency handling**: do not remove PrimeNG/PrimeFlex/PrimeIcons solely because app-owned code migrated. Inspect the installed OneCX peer dependencies, stylesheets and source/runtime usage; record evidence for each retain/remove decision. If OneCX v8 requires them, retain until the compatible OneCX upgrade and include them in the final conditional cleanup handoff.
 - **Legacy styling untouched**: `@onecx/portal-layout-styles` and everything under `pre_loaders/**` are out of scope — grep hits there are recorded as "excluded — pre_loaders/legacy scope", never edited.
-- **Visual check is mandatory for user-visible tasks**: devserver + clean build + report local URL to the developer before marking the task done.
+- **Visual check is mandatory for user-visible tasks**: clean build, then the OneCX test page of `ui-migration-browser-check.instructions.md`; report the TEST-PAGE URL to the developer before marking the task done. Never report the `ng serve` devserver URL.
 
 ## Task-Specific Applicability Rules
 
@@ -182,4 +182,4 @@ Read that file for every PrimeFlex→Tailwind task. Do NOT duplicate or re-deriv
 - [ ] Legacy package decisions match installed peer dependencies, CSS imports and source/runtime usage; deferred v9 cleanup is recorded with evidence and conditions
 - [ ] `module-federation.config.ts` sharing lists include the final `@angular/material` + `@angular/cdk` packages
 - [ ] `npm run build` → `npm run lint` → `npm run test` all green (full output read, not just exit code)
-- [ ] Devserver visual pass reported to the developer
+- [ ] Test-page URL of the browser check reported to the developer (not the devserver URL)

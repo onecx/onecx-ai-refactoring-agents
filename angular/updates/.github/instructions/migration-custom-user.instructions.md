@@ -1,7 +1,7 @@
 ---
 name: User Project Rules
 description: Project-specific migration rules — fill in your own conventions
-applyTo: '**'
+applyTo: "**"
 ---
 
 # Custom Project Instructions
@@ -38,3 +38,9 @@ applyTo: '**'
 - **Reverting correct changes on build failure**: "Build failed after migration step, reverted everything" → diagnose root cause; if it's a missing package, reclassify; NEVER revert a correct migration change
 - **Installing incompatible packages**: "Tried npm install with --legacy-peer-deps, it removed 258 packages" → always check `npm view <pkg>@<ver> peerDependencies` BEFORE installing; if incompatible, reclassify task to Phase C
 - **Test skipping**: "Tests will be fixed later" → fix in same invocation
+- **Removing a developer-decision item**: "it looked like leftover, I cleaned it up" → residue the migration docs do not tell you to remove (for example a feature section with its routes and config) is RETAINED unless the developer answers; quote the answer with its date
+- **Keeping a script the new pipeline replaces**: "an old script that renames built files is still in package.json after the build pipeline changed" → after changing the build pipeline search package.json scripts, Dockerfile, CI and nginx for steps that rename or rewrite built style output
+- **Declaring Complete on a green build**: "build, lint and test pass" → also run the package/script audit, the output check, the dead-class check and the browser check; BLOCKED browser check means PARTIAL
+- **Relying on hoisted transitive packages**: "it built before" → declare tool dependencies (for example a package a build tool imports) and build after a clean install
+- **Adding peer dependencies by hand**: "the install warned about a peer, so I added it" → npm installs non-optional peers itself; declare a package only if it is imported, must be shared by module federation, or a tool requires it
+- **Leaving a stale share scope**: "the probe in `src` is demo code, harmless" → every occurrence of the old share scope (config, Helm, nginx, Docker, CI, `src`, tests, docs, comments) is updated in the same task and the repo-wide grep returns 0; never ask the developer whether to leave one

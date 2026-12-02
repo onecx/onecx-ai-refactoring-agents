@@ -15,6 +15,7 @@
 
 - `UI_MIGRATION_PROGRESS.md` is the ONLY source of truth for the UI migration — read it before every action.
 - NEVER touch `MIGRATION_PROGRESS.md` — the Angular version-migration progress file (a separate scope). This migration's only progress file is `UI_MIGRATION_PROGRESS.md`.
+- **Time log** (real clock): take every timestamp from the shell with `date -Iseconds`; never write a time from memory. The file header carries `Started` (set once at creation, never changed; on resume add a `Resumed: <ts>` line below it), `Last Updated` (refresh on every write), `Completed` and `Duration` (set when Status becomes Completed or PARTIAL). Each task entry gets `Started: <ts>` when the executor begins it and `Completed: <ts>` when it is marked `[x]` or `[-]` (not an evidence field). Gates, phase boundaries and the final verification get a timestamp too. A file that only has `Date Started` keeps it and gains the four fields.
 - Use only 3 markers: `[ ]` not started, `[x]` completed, `[-]` not applicable.
 - Update in-place (find the exact task entry, replace that section) — never append to the end.
 - Read the ENTIRE file before writing to it.
@@ -92,7 +93,7 @@ This replaces "unreachable → HALT" as the default: **HALT becomes the LAST ste
 - **Per change (default)**: for each changed file, find its `.spec.ts` in the same folder and run only that spec: `npx ng test --watch=false --browsers=ChromeHeadless --include=<path/to/that.spec.ts>` — **plus** `npm run build`. Never use `npm run test` for this: it can be a no-op `echo`. A changed file with no spec is recorded as `no spec file for <path>`; do not run the full suite.
 - **Do NOT run the full test suite in the normal per-task flow** — it halts/destabilizes the system and is slow.
 - **Full suite runs ONLY at**: (a) Gate 1 baseline, (b) phase-gate validations (A→B), (c) final verification (end of Phase B).
-- **Final verification also runs the browser check** in `.claude/instructions/ui-migration-browser-check.instructions.md` after build, lint and test are green, and reports its URLs to the developer.
+- **Final verification also runs the browser check** in `.claude/instructions/ui-migration-browser-check.instructions.md` after build, lint and test are green, and reports its URLs to the developer. It is mandatory: never skipped, always the latest release, never an older locally cached runner (see the strict rules in that file).
 - Read COMPLETE output — return codes alone are insufficient.
 - If build fails: capture the error (last 20+ lines), fix in the same invocation, rerun before validating lint.
 - If lint fails: capture, fix, rerun — 0 errors, 0 NEW warnings vs baseline.
@@ -110,7 +111,7 @@ This replaces "unreachable → HALT" as the default: **HALT becomes the LAST ste
 ## No-Defer Rule
 
 - You CANNOT defer any sub-step to a later phase or a future invocation.
-- If a task needs a package not yet installed (e.g. `@angular/material-icons` for icon ligatures, or the Optimus package): confirm the target major matches `@angular/core` (or the installation page's peer range), resolve an explicit stable version (`npm view <pkg>@<major> dist-tags` — never `@latest`), and install it in the same invocation. Installing a design-system package is an architectural decision — get developer confirmation first.
+- If a task needs a package not yet installed (e.g. `@angular/material-icons` for icon ligatures, or the Optimus package): confirm the target major matches `@angular/core` (or the installation page's peer range), resolve an explicit stable version (`npm view <pkg>@<major> dist-tags` — never `@latest`), and install it in the same invocation as `^<resolved>`. Keep `@angular/*`, `@ngrx/*`, `@onecx/*`, `primeng`, `primeicons` and `@openng/*` on a caret range; never `--save-exact` or a bare version. Installing a design-system package is an architectural decision — get developer confirmation first.
 - Do not remove `primeng`/`primeflex`/`primeicons` solely because app code was renamed. Check actual OneCX peer dependencies, CSS imports and remaining source/runtime references; retain what the installed stack needs. At completion, record conditional v9 removals with evidence in the cleanup handoff.
 
 ## Error Handling
@@ -126,6 +127,8 @@ This replaces "unreachable → HALT" as the default: **HALT becomes the LAST ste
 - Before marking ANY task `[x]`, verify ALL sub-steps are complete.
 - For component migration: old import removed (grep proof), new import added, template updated, API mapping matches, CSS updated where needed, no duplicate module/provider in bootstrap.
 - For PrimeFlex→Tailwind: old utility classes replaced (grep proof), Tailwind utilities present with matching measurements, no leftover PrimeFlex classes in scope.
+- For PrimeFlex→Tailwind, also run the dead-class check (`dead-class-check.cjs` in the flow's `templates/` folder, usage in the PrimeFlex instruction file) and paste its output: 0 `PRIMEFLEX LEFTOVER`, 0 `UNDEFINED`, 0 `CONFLICT`, 0 `LOST BREAKPOINT` (run with `--baseline <commit before the migration>`), 0 `THEME VARIABLE`. A grep for 'bare PrimeFlex tokens' is not enough: PrimeFlex stays installed on v8, so a missed class still renders and the build and browser check stay green.
+- For grid conversions, confirm the gutter uses ONE model (column padding OR grid gap) and no element carries two competing `gap-*` utilities.
 - After migration, run `grep -r` for the OLD import/tag/class across the entire codebase — if any remain, the task is NOT complete.
 - Provider/module deduplication: if a target module/provider belongs in the root bootstrap, keep it ONLY there — remove it from the component.
 - If ANY sub-step is unchecked → the task stays `[ ]` — note which parts are incomplete.
@@ -150,6 +153,7 @@ This replaces "unreachable → HALT" as the default: **HALT becomes the LAST ste
 ## Decision Protocol
 
 - ASK the user for: gate failures, ambiguous **target mapping** (Material: a candidate **pair** — two plausible target components for one PrimeNG one; Optimus: a rename that drifts from the fetched page, or whether a file is app-owned vs `pre_loaders`/OneCX-v8 which stays on `primeng`), behavioral differences with no clean equivalent, phase gates, package installs, risky adaptations, and **the target-library choice on a fresh start** (Material vs Optimus UI — never default).
+- Items inventoried as developer decisions (Angular Material/CDK residue, its routes, overlay provider and webpack patch) are never removed or migrated on the agent's own judgement. Record them in the handoff as RETAIN by default and ask the developer; only an answer quoted with its date counts.
 - DO NOT ask for: routine searches, applicability checks, next-task routing, whether to read docs.
 - If docs are ambiguous: stop, document the ambiguity, ask ONE concise question with the concrete candidates and the repo grep evidence.
 - Only the orchestrator routes to other agents — agents never call each other directly.

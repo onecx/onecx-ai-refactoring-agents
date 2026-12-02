@@ -1,6 +1,7 @@
 ---
-description: "Use when running the PrimeNG to Angular Material / Optimus UI migration. Project-specific rules and DO-NOT-REPEAT anti-patterns."
+description: 'Use when running the PrimeNG to Angular Material / Optimus UI migration. Project-specific rules and DO-NOT-REPEAT anti-patterns.'
 ---
+
 # Custom Project Instructions
 
 <!--
@@ -40,4 +41,11 @@ description: "Use when running the PrimeNG to Angular Material / Optimus UI migr
 - **Inventing colors or broad CSS overrides**: use the compatible Optimus Tailwind plugin and design tokens. Add no hardcoded palette, global `!important`, or alias rules unless installed APIs cannot satisfy a documented need and the user approves a removable v8-only adapter.
 - **Assuming utility names/values match**: inspect installed PrimeFlex CSS and Tailwind output, including `!important`, layers and grid semantics. `.grid` and `.p-4` can have different meanings/values.
 - **Blindly removing legacy UI dependencies**: scan OneCX peer dependencies, CSS imports, runtime references and `npm ls` before removal; list verified future v9 cleanup separately.
+- **Converting classes without checking they exist in the built CSS**: PrimeFlex stays installed on OneCX v8, so a forgotten PrimeFlex class (for example a `max-w-*` class) still renders and the build and browser check pass; it dies when PrimeFlex is removed at v9. Run `dead-class-check.cjs` with `--primeflex` and `--baseline` and get 0 leftovers, 0 undefined classes, 0 conflicts, 0 lost breakpoints and 0 theme variables.
+- **Copying PrimeFlex's colour value**: "`text-orange-600` was `var(--p-orange-600)`, so I wrote `tw-text-[var(--p-orange-600)]`" → the OneCX theme does not publish palette variables, the colour falls back to black. Use the Tailwind default palette (`tw-text-orange-600`); check the resolved Tailwind config, not only the plugin file.
+- **Dropping a responsive variant**: "`w-full md:w-30rem` → `tw-w-full tw-w-[30rem]`" → keep `md:tw-w-[30rem]`; the field is otherwise always full width and its label wraps. Split tokens on `:` before converting.
+- **Showing the devserver as the visual check**: "`ng serve` is running at http://localhost:<port>" → the devserver has no Shell theme scope and no Shell global CSS. Report the OneCX test-page URL (`ui-migration-browser-check.instructions.md`); the devserver is only a compile feedback loop.
+- **Two gutter mechanisms**: adding `tw-gap-*` to a grid while keeping `tw-p-*` on the `col-N` children, or adding a `gap-*` to an element that already has one, doubles or competes the gutter. Choose one model and measure the old gutter.
+- **Unmarked v3-only workarounds**: `tw-border-solid tw-box-border` exists only because v3 has no preflight; list it in the v9 handoff.
+- **A handoff that forgets scripts, packages and developer decisions**: it must also list style-output scripts (`postbuild` rename), the Material residue (developer decision, default RETAIN) and the packages to add at v9.
 - **Omitting the upgrade handoff**: every completed Optimus migration must end with a concrete “Remove after Angular 22 / OneCX v9 upgrade” checklist for adapters, prefix/config, legacy CSS/dependencies and federation, each with a verification condition.

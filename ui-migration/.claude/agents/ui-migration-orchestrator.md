@@ -122,7 +122,7 @@ When ALL Phase A tasks are `[x]` or `[-]`:
 
 After all Phase B tasks and the error-recovery loop complete:
 
-- Route to `ui-migration-validator` for the final validation (full suite + browser check + Final Verification checklist).
+- Route to `ui-migration-validator` for the final validation (full suite + browser check + Final Verification checklist). When Status becomes Completed or PARTIAL, set `Completed` and `Duration` in the progress file header from `date -Iseconds` and report both to the developer.
 - The final message to the developer must include the browser-check URLs (`http://localhost:<port>/test` and one per checked page), the test page file path, the screenshot paths, and the command to start the server again. See `.claude/instructions/ui-migration-browser-check.instructions.md`.
 - Verify the completed progress file includes a concrete “Remove after Angular 22 / OneCX v9 upgrade” checklist with remove/replace/retain decisions and evidence for the v8 theme adapter, utility prefix, Tailwind plugin/config, legacy UI dependencies/styles and federation entries.
 - **Checkpoint**: "The UI migration is complete. Review all changes, verify build/lint/test locally, and commit."
@@ -147,7 +147,7 @@ After each executor return, check whether to continue or stop:
 - The executor reports a question or escalation requiring user input
 - A phase boundary is reached (end of Phase A, or Phase B)
 - The executor marks a task `[-]` that the planner had marked must-have (user should confirm the skip)
-- A user-visible UI task completed (the devserver visual check was reported)
+- A user-visible UI task completed (the test-page URL of the browser check was reported, not the devserver URL)
 
 **CONTINUE to the next task when ALL of these are true:**
 

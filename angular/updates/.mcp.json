@@ -1,0 +1,36 @@
+{
+  "_comment": "Project MCP config for Claude Code; place at the Angular workspace root.",
+  "mcpServers": {
+    "onecx-docs-mcp": {
+      "_comment": "OneCX documentation.",
+      "type": "http",
+      "url": "https://onecx-docs-ai-dev.dev.one-cx.org/mcp"
+    },
+    "primeng": {
+      "_comment": "PrimeNG docs and migrate_vX_to_vY tools.",
+      "command": "npx",
+      "args": ["-y", "@primeng/mcp"]
+    },
+    "angular-cli": {
+      "_comment": "Angular docs, best practices and build/test validation.",
+      "command": "npx",
+      "args": ["-y", "@angular/cli", "mcp"]
+    },
+    "tailwind": {
+      "_comment": "Tailwind docs (PrimeFlex -> Tailwind).",
+      "type": "http",
+      "url": "https://mcp.tailwind.ai"
+    },
+    "ngm-dev-blocks": {
+      "_comment": "Angular Material blocks (only if the workspace uses Angular Material); '.' is the Angular workspace root.",
+      "command": "npx",
+      "args": ["-y", "@ngm-dev/cli", "mcp", "."]
+    },
+    "npm-sentinel": {
+      "_comment": "NPM package metadata.",
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@nekzus/mcp-server"]
+    }
+  }
+}
